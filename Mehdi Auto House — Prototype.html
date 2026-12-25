@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mehdi Auto House — Prototype</title>
+<meta name="claude:search" content="Clickable prototype of a motorcycle parts shop management system for Mehdi Auto House in Bangshal, Dhaka. Daily sales sheets, stock, purchases from other shops, rent, wages, loans, and a monthly summary. English and Bangla, light and dark themes.">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap");
+:root { --bg:#f4f5f7; --card:#fff; --ink:#1d2330; --muted:#6b7280; --line:#e5e7eb; --red:#b3261e; --head:#1d2330; --ok:#166534; --okbg:#dcfce7; --low:#92400e; --lowbg:#fef3c7; --out:#991b1b; --outbg:#fee2e2; --chip:#eef0f3; --blue:#1d4ed8; color-scheme:light; }
+:root[data-theme="dark"] { --bg:#0f172a; --card:#1e293b; --ink:#e5e7eb; --muted:#9ca3af; --line:#334155; --head:#020617; --red:#dc4b41; --ok:#bbf7d0; --okbg:#14532d; --low:#fde68a; --lowbg:#78350f; --out:#fecaca; --outbg:#7f1d1d; --chip:#334155; --blue:#93c5fd; color-scheme:dark; }
+* { box-sizing:border-box; }
+:root { padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+html[lang="bn"] body, html[lang="bn"] button, html[lang="bn"] input, html[lang="bn"] select { font-family:"Noto Sans Bengali","Nirmala UI",system-ui,sans-serif; }
+body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); min-height:100vh; font-size:15px; }
+h1 { font-size:1.35rem; margin:0 0 .4rem; } h2 { font-size:1.05rem; margin:1.3rem 0 .6rem; }
+button { background:var(--red); color:#fff; border:0; border-radius:9px; padding:.6rem 1rem; font-weight:600; cursor:pointer; font-size:.92rem; }
+button.ghost { background:transparent; color:inherit; border:1px solid var(--line); }
+button.sm { padding:.3rem .65rem; font-size:.8rem; }
+button.gray { background:#64748b; }
+button.step { background:var(--chip); color:var(--ink); padding:.35rem .8rem; }
+input, select { width:100%; padding:.55rem .6rem; border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink); font-size:1rem; }
+label { display:flex; flex-direction:column; gap:.3rem; font-size:.85rem; font-weight:600; }
+header.top { background:var(--head); color:#fff; padding:.65rem 1rem; padding-top:calc(.65rem + env(safe-area-inset-top,0px)); position:sticky; top:0; z-index:5; }
+.bar { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; justify-content:space-between; max-width:1140px; margin:0 auto; }
+.tabs { display:flex; gap:.2rem; overflow-x:auto; max-width:100%; }
+.tabs button { background:none; color:#cbd5e1; padding:.45rem .7rem; border-radius:8px; white-space:nowrap; }
+.tabs button.on { background:rgba(255,255,255,.12); color:#fff; }
+.tools { display:flex; gap:.4rem; align-items:center; }
+.tools button { background:rgba(255,255,255,.1); color:#fff; border:0; padding:.35rem .65rem; font-size:.8rem; }
+main { max-width:1140px; margin:0 auto; padding:1rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; }
+.form { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); align-items:end; }
+.form .full { grid-column:1/-1; }
+.actions { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+.stats { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); margin-bottom:1rem; }
+.stat span { display:block; color:var(--muted); font-size:.8rem; } .stat strong { font-size:1.2rem; }
+.neg { color:#dc2626; } .pos { color:var(--ok); }
+.chips { display:flex; gap:.4rem; overflow-x:auto; padding-bottom:.3rem; margin-bottom:.8rem; }
+.chip { background:var(--chip); color:var(--ink); border:0; padding:.4rem .75rem; border-radius:999px; white-space:nowrap; font-size:.85rem; }
+.chip.on { background:var(--red); color:#fff; }
+.chip small { opacity:.8; }
+.table-wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:1rem; }
+table { width:100%; border-collapse:collapse; font-size:.9rem; }
+th, td { padding:.55rem .7rem; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+th { color:var(--muted); font-weight:600; }
+tfoot td { font-weight:700; }
+.badge { padding:.12rem .5rem; border-radius:999px; font-size:.72rem; font-weight:700; }
+.ok { background:var(--okbg); color:var(--ok); } .low { background:var(--lowbg); color:var(--low); } .out { background:var(--outbg); color:var(--out); }
+.muted { color:var(--muted); font-size:.88rem; }
+.toast { padding:.6rem .8rem; border-radius:9px; background:var(--okbg); color:var(--ok); font-weight:600; margin-bottom:.8rem; }
+.warn { padding:.6rem .8rem; border-radius:9px; background:var(--lowbg); color:var(--low); font-weight:600; margin-bottom:.8rem; }
+.err { color:#dc2626; font-weight:600; margin:.3rem 0; }
+.grid-products { display:grid; gap:.7rem; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); }
+.prod h3 { font-size:.95rem; margin:.3rem 0 .1rem; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-top:.4rem; flex-wrap:wrap; }
+.tag { display:inline-block; font-size:.7rem; color:var(--muted); border:1px solid var(--line); border-radius:6px; padding:0 .35rem; margin-right:.25rem; }
+.pill { display:inline-block; background:var(--red); color:#fff; padding:0 .45rem; border-radius:999px; font-size:.72rem; margin-left:.25rem; }
+.store { display:grid; gap:1rem; }
+@media (min-width:860px) { .store { grid-template-columns:1fr 340px; align-items:start; } .cart { position:sticky; top:5rem; } .two { grid-template-columns:1fr 1fr; } }
+.two { display:grid; gap:1rem; grid-template-columns:1fr; }
+.pick { display:flex; flex-direction:column; gap:.3rem; max-height:220px; overflow-y:auto; }
+.pick button { background:var(--chip); color:var(--ink); text-align:left; display:flex; justify-content:space-between; gap:.5rem; }
+.pick button.on { background:var(--red); color:#fff; }
+.seg { display:flex; gap:.3rem; flex-wrap:wrap; }
+.seg button { background:var(--chip); color:var(--ink); }
+.seg button.on { background:var(--blue); color:#fff; }
+.login { max-width:380px; margin:10vh auto; }
+.hidden { display:none !important; }
+.dayrow { cursor:pointer; }
+.dayrow:hover { background:var(--chip); }
+.closed { opacity:.7; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const CATS = {
+  engine:{en:"Engine",bn:"ইঞ্জিন",sug:["Piston ring","Gasket set","Engine oil filter","Timing chain","Valve set"]},
+  cable:{en:"Cables",bn:"ক্যাবল",sug:["Clutch cable","Accelerator cable","Brake cable","Speedometer cable","Choke cable"]},
+  brake:{en:"Brakes",bn:"ব্রেক",sug:["Brake shoe","Brake pad","Brake disc","Brake lever"]},
+  clutch:{en:"Clutch",bn:"ক্লাচ",sug:["Clutch plate set","Clutch lever","Clutch spring"]},
+  electrical:{en:"Electrical",bn:"ইলেকট্রিক্যাল",sug:["Spark plug","Battery","Regulator rectifier","Horn","Ignition coil"]},
+  body:{en:"Body & lights",bn:"বডি ও লাইট",sug:["Side mirror","Headlight bulb H4","Indicator","Tail light","Seat cover"]},
+  wheel:{en:"Wheels & tyres",bn:"চাকা ও টায়ার",sug:["Tyre tube","Tyre","Spokes","Rim tape"]},
+  suspension:{en:"Suspension",bn:"সাসপেনশন",sug:["Front fork oil","Rear shock absorber","Fork seal"]},
+  filter:{en:"Filters",bn:"ফিল্টার",sug:["Air filter","Oil filter","Fuel filter"]},
+  chain:{en:"Chain & sprocket",bn:"চেইন ও স্প্রকেট",sug:["Chain sprocket set","Drive chain","Front sprocket","Rear sprocket"]},
+  other:{en:"Other",bn:"অন্যান্য",sug:[]}
+};
+const BRANDS = ["Bajaj","TVS","Yamaha","Honda","Hero","Suzuki","Universal"];
+
+const T = {
+en:{appName:"Mehdi Auto House",user:"Username",pass:"Password",signin:"Log in",storeBtn:"View customer storefront",protoNote:"Prototype: any username and password will work.",
+ summary:"Summary",stock:"Stock",daySheets:"Daily sheets",expenses:"Expenses & payables",loans:"Loans",orders:"Online orders",store:"Storefront",users:"Users",
+ logout:"Logout",back:"← Back to login",light:"Light",dark:"Dark",search:"Search part, brand or model",all:"All",items:"Items",stockValue:"Stock value (cost)",needRestock:"Need restock",
+ lowBanner:"Low or out of stock:",addItem:"Add new item",cat:"Category",name:"Part name",brand:"Brand",origin:"Origin",india:"India",china:"China import",
+ models:"Fits models",cost:"Cost price (৳)",sell:"Selling price (৳)",qty:"Quantity",lowAt:"Low-stock alert at",save:"Save item",saveNext:"Save & add next",
+ restock:"+ Restock",howMany:"How many received?",edit:"Edit",editItem:"Edit item",saveChanges:"Save changes",close:"Close",ok:"OK",low:"Low",out:"Out",noItems:"Nothing found.",
+ // summary
+ monthSummary:"This month",sheetsCount:"Sheets",salesTotal:"Sales",costTotal:"Cost of goods",grossProfit:"Gross profit",expTotal:"Expenses",netProfit:"Net profit",
+ owedShops:"Owed to other shops",loansOut:"Loans outstanding",ledger:"Daily ledger",date:"Date",status:"Status",
+ // day sheets
+ pickDay:"Day",openDay:"Open",today:"Today",dayTotal:"Sales",dayCost:"Cost",dayProfit:"Profit",entries:"Entries",noEntries:"No entries for this day yet.",
+ addEntry:"Add entry",src:"Source",fromStock:"From stock",manualEntry:"Manual",marketEntry:"Bought from other shop",
+ itemName:"Item name",shop:"Shop name",qtyShort:"Qty",sellPrice:"Sell price",ourCost:"Our cost per item",shopCost:"We pay the shop (per item)",
+ customer:"Customer (optional)",walkin:"Walk-in",choose:"Choose item",searchItem:"Find item…",left:"left",
+ closeDay:"Close day",reopenDay:"Reopen day",closedNote:"This day is closed. Reopen it to change entries.",recentDays:"Recent days",
+ delEntry:"Delete",delAsk:"Delete this entry? Stock will be put back if it came from stock.",
+ // payables
+ owedTitle:"Owed to other shops",shopCol:"Shop",itemCol:"Item",owedCol:"Owed",paidCol:"Paid",paidOkTxt:"Paid",pay:"Pay",payAmt:"Amount",
+ noOwed:"Nothing owed right now.",
+ // expenses
+ addExp:"Add expense",kind:"Type",rent:"Rent",wages:"Staff wages",misc:"Miscellaneous",details:"Details",amount:"Amount",dateLbl:"Date",
+ totalExp:"Total",noExp:"No expenses recorded.",delete:"Delete",expAsk:"Delete this expense?",
+ // loans
+ giveLoan:"Give a loan",person:"Person",given:"Given",repaid:"Repaid",balance:"Balance",repay:"Record repayment",noLoans:"No loans recorded.",
+ repayAsk:"Repayment recorded.",
+ // stock / sales misc
+ orders:"Online orders",ordersNote:"Confirm a pending order after you receive payment. It is added to today's sheet and stock is reduced.",
+ noOrders:"No orders yet.",pending:"Pending",confirmed:"Confirmed",cancelled:"Cancelled",confirm:"Confirm & add to today",cancel:"Cancel",
+ shopTitle:"Order parts online",shopInfo:"69 Bangshal Road, Dhaka · Indian and China-import motorcycle parts",
+ cart:"Your cart",empty:"Your cart is empty.",details:"Your details",fullName:"Full name",phone:"Mobile number",address:"Delivery address",
+ payment:"Payment",cod:"Cash on delivery",trx:"Transaction ID",sendTo:"Send money to",placeOrder:"Place order",total:"Total",
+ thanks:"Thank you",orderRecv:"We received your order and will call you to confirm.",orderNo:"Order no.",add:"Add",
+ usersNote:"Sub-admins can record stock and sales. Only you can manage users.",addSub:"Add a sub-admin",create:"Create sub-admin",
+ deact:"Deactivate",act:"Activate",remove:"Remove",activeS:"Active",deactS:"Deactivated",superAdmin:"Super admin",subAdmin:"Sub-admin",
+ tempPass:"Temporary password",role:"Role",
+ nameReq:"Name and username are required.",reqFields:"Name, phone and address are required.",trxReq:"Enter the transaction ID for mobile payment.",
+ passShort:"Password must be at least 8 characters.",taken:"That username is already taken.",valid:"Enter valid numbers.",partReq:"Part name and brand are required.",
+ chooseItem:"Choose an item.",qtyReq:"Enter a quantity above 0.",onlyLeft:"Only {n} left in stock.",nameShopReq:"Item name and shop name are required.",
+ saved:"Saved",added:"Added",restocked:"Restocked",notEnough:"Not enough stock for",stockNow:"stock is now",createdSub:"Sub-admin created:",removeAsk:"Remove this user?",
+ closedErr:"This day is closed. Reopen it first."},
+bn:{appName:"মেহেদী অটো হাউস",user:"ইউজারনেম",pass:"পাসওয়ার্ড",signin:"লগ ইন",storeBtn:"অনলাইনে অর্ডার করুন (ক্রেতা ভিউ)",protoNote:"প্রোটোটাইপ: যেকোনো ইউজারনেম ও পাসওয়ার্ড দিয়ে ঢোকা যাবে।",
+ summary:"সারাংশ",stock:"স্টক",daySheets:"দৈনিক শিট",expenses:"খরচ ও বকেয়া",loans:"ধার",orders:"অনলাইন অর্ডার",store:"অনলাইন দোকান",users:"ব্যবহারকারী",
+ logout:"লগ আউট",back:"← লগইনে ফিরুন",light:"লাইট",dark:"ডার্ক",search:"যন্ত্রাংশ, ব্র্যান্ড বা মডেল খুঁজুন",all:"সব",items:"মোট আইটেম",stockValue:"স্টকের মূল্য (ক্রয়)",needRestock:"রিস্টক দরকার",
+ lowBanner:"কম বা শেষ হয়েছে:",addItem:"নতুন আইটেম যোগ করুন",cat:"ক্যাটাগরি",name:"যন্ত্রাংশের নাম",brand:"ব্র্যান্ড",origin:"উৎস",india:"ভারতীয়",china:"চীন থেকে আমদানি",
+ models:"কোন মডেলে লাগে",cost:"ক্রয়মূল্য (৳)",sell:"বিক্রয়মূল্য (৳)",qty:"পরিমাণ",lowAt:"কম হলে সতর্কতা",save:"সেভ করুন",saveNext:"সেভ করে পরেরটি",
+ restock:"+ স্টক যোগ",howMany:"কতটি এসেছে?",edit:"এডিট",editItem:"আইটেম এডিট",saveChanges:"পরিবর্তন সেভ",close:"বন্ধ করুন",ok:"আছে",low:"কম",out:"শেষ",noItems:"কিছু পাওয়া যায়নি।",
+ monthSummary:"এই মাস",sheetsCount:"মোট শিট",salesTotal:"মোট বিক্রি",costTotal:"পণ্যের খরচ",grossProfit:"মোট লাভ",expTotal:"মোট খরচ",netProfit:"নিট লাভ",
+ owedShops:"অন্য দোকানকে বাকি",loansOut:"বাকি ধার",ledger:"দৈনিক হিসাব",date:"তারিখ",status:"অবস্থা",
+ pickDay:"দিন",openDay:"খুলুন",today:"আজ",dayTotal:"বিক্রি",dayCost:"খরচ",dayProfit:"লাভ",entries:"এন্ট্রি",noEntries:"এই দিনে এখনো কোনো এন্ট্রি নেই।",
+ addEntry:"এন্ট্রি যোগ করুন",src:"উৎস",fromStock:"স্টক থেকে",manualEntry:"ম্যানুয়াল",marketEntry:"অন্য দোকান থেকে কিনে",
+ itemName:"আইটেমের নাম",shop:"দোকানের নাম",qtyShort:"সংখ্যা",sellPrice:"বিক্রয়মূল্য",ourCost:"আমাদের খরচ (প্রতি পিস)",shopCost:"দোকানকে দেব (প্রতি পিস)",
+ customer:"ক্রেতা (ঐচ্ছিক)",walkin:"সাধারণ ক্রেতা",choose:"আইটেম বেছে নিন",searchItem:"আইটেম খুঁজুন…",left:"বাকি",
+ closeDay:"দিন বন্ধ করুন",reopenDay:"দিন আবার খুলুন",closedNote:"এই দিন বন্ধ। পরিবর্তন করতে আগে খুলুন।",recentDays:"সাম্প্রতিক দিন",
+ delEntry:"মুছুন",delAsk:"এই এন্ট্রি মুছবেন? স্টক থেকে এলে স্টক ফেরত যাবে।",
+ owedTitle:"অন্য দোকানকে বাকি",shopCol:"দোকান",itemCol:"আইটেম",owedCol:"বাকি",paidCol:"পরিশোধ",paidOkTxt:"পরিশোধিত",pay:"পরিশোধ",payAmt:"টাকা",
+ noOwed:"এখন কোনো বাকি নেই।",
+ addExp:"খরচ যোগ করুন",kind:"ধরন",rent:"ভাড়া",wages:"কর্মচারীর বেতন",misc:"বিবিধ খরচ",details:"বিবরণ",amount:"টাকা",dateLbl:"তারিখ",
+ totalExp:"মোট",noExp:"কোনো খরচ লেখা হয়নি।",delete:"মুছুন",expAsk:"এই খরচ মুছবেন?",
+ giveLoan:"ধার দিন",person:"ব্যক্তির নাম",given:"দেওয়া",repaid:"ফেরত",balance:"বাকি",repay:"ফেরত নিন",noLoans:"কোনো ধার লেখা হয়নি।",repayAsk:"ফেরত লেখা হয়েছে।",
+ orders:"অনলাইন অর্ডার",ordersNote:"টাকা পাওয়ার পর অর্ডার নিশ্চিত করুন। এটি আজকের শিটে যোগ হবে এবং স্টক কমবে।",
+ noOrders:"এখনো কোনো অর্ডার নেই।",pending:"অপেক্ষমাণ",confirmed:"নিশ্চিত",cancelled:"বাতিল",confirm:"নিশ্চিত ও আজকের শিটে যোগ",cancel:"বাতিল",
+ shopTitle:"অনলাইনে যন্ত্রাংশ অর্ডার করুন",shopInfo:"৬৯ বংশাল রোড, ঢাকা · ভারতীয় ও চীন থেকে আমদানি করা মোটরসাইকেল যন্ত্রাংশ",
+ cart:"আপনার কার্ট",empty:"আপনার কার্ট খালি।",details:"আপনার তথ্য",fullName:"পূর্ণ নাম",phone:"মোবাইল নম্বর",address:"ডেলিভারি ঠিকানা",
+ payment:"পেমেন্ট",cod:"ক্যাশ অন ডেলিভারি",trx:"ট্রানজেকশন আইডি",sendTo:"এই নম্বরে টাকা পাঠান",placeOrder:"অর্ডার দিন",total:"মোট",
+ thanks:"ধন্যবাদ",orderRecv:"আপনার অর্ডার পেয়েছি। নিশ্চিত করতে আমরা ফোন করব।",orderNo:"অর্ডার নম্বর",add:"যোগ",
+ usersNote:"সাব-অ্যাডমিন স্টক ও বিক্রি লিখতে পারবেন। ব্যবহারকারী ব্যবস্থাপনা শুধু আপনি করতে পারবেন।",addSub:"সাব-অ্যাডমিন যোগ করুন",create:"সাব-অ্যাডমিন তৈরি করুন",
+ deact:"নিষ্ক্রিয় করুন",act:"সক্রিয় করুন",remove:"মুছুন",activeS:"সক্রিয়",deactS:"নিষ্ক্রিয়",superAdmin:"সুপার অ্যাডমিন",subAdmin:"সাব-অ্যাডমিন",
+ tempPass:"অস্থায়ী পাসওয়ার্ড",role:"ভূমিকা",
+ nameReq:"নাম ও ইউজারনেম লাগবে।",reqFields:"নাম, ফোন ও ঠিকানা লাগবে।",trxReq:"মোবাইল পেমেন্টের জন্য ট্রানজেকশন আইডি দিন।",
+ passShort:"পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।",taken:"এই ইউজারনেম আগে থেকেই আছে।",valid:"সঠিক সংখ্যা দিন।",partReq:"যন্ত্রাংশের নাম ও ব্র্যান্ড লাগবে।",
+ chooseItem:"একটি আইটেম বেছে নিন।",qtyReq:"পরিমাণ ১ এর বেশি হতে হবে।",onlyLeft:"স্টকে আছে মাত্র {n}টি।",nameShopReq:"আইটেমের নাম ও দোকানের নাম লাগবে।",
+ saved:"সেভ হয়েছে",added:"যোগ হয়েছে",restocked:"স্টক যোগ হয়েছে",notEnough:"স্টক কম আছে:",stockNow:"এখন স্টক",createdSub:"সাব-অ্যাডমিন তৈরি হয়েছে:",removeAsk:"এই ব্যবহারকারীকে মুছবেন?",
+ closedErr:"এই দিন বন্ধ। আগে খুলুন।"}
+};
+
+const parts0 = [
+ {cat:"cable",name:"Clutch cable",brand:"Suzuki",origin:"india",models:"Gixxer",cost:120,sell:180,qty:10,low:3},
+ {cat:"brake",name:"Brake shoe",brand:"Suzuki",origin:"india",models:"Gixxer, Access",cost:140,sell:210,qty:2,low:3},
+ {cat:"chain",name:"Chain sprocket set",brand:"Honda",origin:"india",models:"Shine",cost:650,sell:900,qty:4,low:2},
+ {cat:"filter",name:"Air filter",brand:"Hero",origin:"india",models:"Splendor",cost:90,sell:150,qty:0,low:3},
+ {cat:"brake",name:"Brake pad",brand:"Yamaha",origin:"india",models:"FZ",cost:180,sell:260,qty:8,low:3},
+ {cat:"body",name:"Headlight bulb H4",brand:"Universal",origin:"china",models:"Universal",cost:45,sell:90,qty:25,low:5},
+ {cat:"clutch",name:"Clutch plate set",brand:"TVS",origin:"india",models:"Apache",cost:700,sell:950,qty:3,low:2},
+ {cat:"wheel",name:"Handle grip",brand:"Universal",origin:"china",models:"Universal",cost:60,sell:110,qty:12,low:4},
+ {cat:"electrical",name:"Spark plug",brand:"Bajaj",origin:"india",models:"Pulsar 150",cost:85,sell:130,qty:14,low:4},
+ {cat:"body",name:"Side mirror",brand:"Universal",origin:"china",models:"Universal",cost:120,sell:200,qty:5,low:2}
+];
+
+const todayStr = () => new Date(Date.now()+6*3600e3).toISOString().slice(0,10);
+const yesterdayStr = () => new Date(Date.now()+6*3600e3-86400e3).toISOString().slice(0,10);
+
+let seq = 100;
+let parts = parts0.map((p,i)=>({id:i+1,...p}));
+let days = {};   // "YYYY-MM-DD" -> {date, closed, lines:[]}
+let payables = []; // {id, lineId, date, shop, item, amount, paid}
+let expenses = []; // {id, date, kind, label, amount}
+let loans = [];    // {id, date, person, amount, repays:[{date,amount}]}
+let orders = [
+ {id:"ORD-1001", name:"Sohel Ahmed", phone:"01711-000000", address:"Mirpur 10, Dhaka", pay:"bKash", trx:"8KJ3X9", items:[["Brake pad",1]], total:260, status:"pending"}
+];
+let users = [
+ {name:"Mehdi", username:"mehdi", role:"super", active:true},
+ {name:"Rahim", username:"rahim", role:"sub", active:true}
+];
+
+function seedDay(date, lines){ days[date] = {date, closed:false, lines:[]}; lines.forEach(l=>addLineRaw(date,l)); }
+function addLineRaw(date, l){
+  const line = {id:++seq, ...l};
+  days[date].lines.push(line);
+  if (line.src==="market") payables.push({id:++seq, lineId:line.id, date, shop:line.shop, item:line.name, amount:line.cost*line.qty, paid:0});
+  return line;
+}
+seedDay(yesterdayStr(), [
+  {src:"stock", partId:5, name:"Brake pad", brand:"Yamaha", qty:2, sell:260, cost:180},
+  {src:"manual", name:"Mobile charger cable", qty:1, sell:250, cost:120}
+]);
+seedDay(todayStr(), [
+  {src:"stock", partId:9, name:"Spark plug", brand:"Bajaj", qty:1, sell:130, cost:85},
+  {src:"market", shop:"Hossain Motors", name:"Side mirror (Honda)", qty:1, sell:700, cost:500}
+]);
+expenses = [
+  {id:++seq, date:todayStr(), kind:"rent", label:"Shop", amount:25000},
+  {id:++seq, date:todayStr(), kind:"rent", label:"Godown 1", amount:12000},
+  {id:++seq, date:todayStr(), kind:"rent", label:"Godown 2", amount:10000},
+  {id:++seq, date:todayStr(), kind:"wages", label:"Staff 1 (weekly)", amount:4000},
+  {id:++seq, date:todayStr(), kind:"wages", label:"Staff 2 (weekly)", amount:4000},
+  {id:++seq, date:todayStr(), kind:"misc", label:"Electricity bill", amount:3200}
+];
+loans = [
+  {id:++seq, date:todayStr(), person:"Karim", amount:5000, repays:[{date:todayStr(), amount:1000}]}
+];
+
+let S = {
+ lang:"en", theme:"light", user:null, pub:false, view:"summary",
+ q:"", cat:"all", draft:{cat:"engine",name:"",brand:"",origin:"india",models:"",cost:"",sell:"",qty:"0",low:"3"},
+ editId:null, scat:"all", cart:{}, co:{name:"",phone:"",addr:"",pay:"cod",trx:""},
+ day: todayStr(), src:"stock", lf:{partId:null,name:"",qty:"1",sell:"",cost:"",shop:"",cust:""}, saleQ:"",
+ expKind:"rent", expDraft:{label:"",amount:"",date:todayStr()}, loanDraft:{person:"",amount:""},
+ msg:"", err:"", loginErr:""
+};
+try { S.lang = localStorage.getItem("mha_lang") || "en"; S.theme = localStorage.getItem("mha_theme") || "light"; } catch(e) {}
+
+const t = k => (T[S.lang][k] ?? T.en[k] ?? k);
+const num = n => S.lang==="bn" ? Math.round(n).toLocaleString("bn-BD") : Math.round(n).toLocaleString("en-BD");
+const money = n => "৳" + num(n);
+const catName = id => CATS[id] ? CATS[id][S.lang] : id;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stat = p => p.qty===0 ? ["out","out"] : p.qty<=p.low ? ["low","low"] : ["ok","ok"];
+const fmtDate = d => new Date(d+"T00:00:00+06:00").toLocaleDateString(S.lang==="bn"?"bn-BD":"en-GB",{day:"numeric",month:"short",year:"numeric"});
+const monthKey = () => todayStr().slice(0,7);
+const stockValue = () => parts.reduce((s,p)=>s+p.cost*p.qty,0);
+const dayTotals = d => d.lines.reduce((a,l)=>{ a.sell+=l.sell*l.qty; a.cost+=l.cost*l.qty; return a; }, {sell:0,cost:0,profit:0}) && (()=>{ const x=d.lines.reduce((a,l)=>({sell:a.sell+l.sell*l.qty,cost:a.cost+l.cost*l.qty}),{sell:0,cost:0}); x.profit=x.sell-x.cost; return x; })();
+const payOwed = p => p.amount - p.paid;
+const loanBal = l => l.amount - l.repays.reduce((a,r)=>a+r.amount,0);
+
+function persist(){ try { localStorage.setItem("mha_lang",S.lang); localStorage.setItem("mha_theme",S.theme); } catch(e) {} }
+function toggleLang(){ S.lang = S.lang==="en" ? "bn" : "en"; persist(); render(); }
+function toggleTheme(){ S.theme = S.theme==="dark" ? "light" : "dark"; persist(); render(); }
+function go(v){ S.view=v; S.msg=""; S.err=""; S.editId=null; render(); }
+function fail(e){ S.err=e; S.msg=""; render(); }
+function say(m){ S.msg=m; S.err=""; }
+
+function tools(){
+  return `<div class="tools">
+    <button onclick="toggleLang()">${S.lang==="en"?"বাংলা":"English"}</button>
+    <button onclick="toggleTheme()">${S.theme==="dark"?"☀️ "+t("light"):"🌙 "+t("dark")}</button>
+  </div>`;
+}
+
+function render(){
+  document.documentElement.dataset.theme = S.theme;
+  document.documentElement.lang = S.lang;
+  document.title = t("appName") + " — Prototype";
+  const app = document.getElementById("app");
+  if (!S.user && !S.pub) { app.innerHTML = loginView(); return; }
+  if (!S.user && S.pub) { app.innerHTML = shell(storeView(), `<button class="ghost sm" onclick="backToLogin()">${t("back")}</button>`, ""); return; }
+  const tabs = [["summary",t("summary")],["stock",t("stock")],["sales",t("daySheets")],["expenses",t("expenses")],["loans",t("loans")],["orders",t("orders")],["store",t("store")]];
+  if (S.user.role==="super") tabs.push(["users",t("users")]);
+  const pend = orders.filter(o=>o.status==="pending").length;
+  const nav = `<nav class="tabs">${tabs.map(([k,l])=>`<button class="${S.view===k?"on":""}" onclick="go('${k}')">${l}${k==="orders"&&pend?`<span class="pill">${num(pend)}</span>`:""}</button>`).join("")}</nav>`;
+  const views = {summary:summaryView, stock:stockView, sales:salesView, expenses:expensesView, loans:loansView, orders:ordersView, store:storeView, users:usersView};
+  app.innerHTML = shell((views[S.view]||summaryView)(), `<button class="ghost sm" onclick="logout()">${t("logout")}</button>`, nav);
+}
+
+function shell(body, rightBtn, nav){
+  return `<header class="top"><div class="bar">
+      <strong>${t("appName")}</strong>${nav}
+      <div class="tools">${tools()}${rightBtn}</div>
+    </div></header>
+    <main>${S.msg?`<div class="toast">${S.msg}</div>`:""}${S.err?`<div class="err">${S.err}</div>`:""}${body}</main>`;
+}
+
+function loginView(){
+  return `<div class="login">
+    <div class="bar" style="margin-bottom:.8rem">${tools()}</div>
+    <div class="card">
+      <h1>${t("appName")}</h1>
+      <p class="muted">${t("protoNote")}</p>
+      <form class="form" onsubmit="event.preventDefault();doLogin()">
+        <label class="full">${t("user")}<input id="lu" autocomplete="username" value="mehdi"></label>
+        <label class="full">${t("pass")}<input id="lp" type="password" autocomplete="current-password" value="password"></label>
+        <div class="full actions"><button type="submit">${t("signin")}</button></div>
+      </form>
+      <div class="actions" style="margin-top:.6rem"><button class="ghost" onclick="openStore()">${t("storeBtn")}</button></div>
+    </div></div>`;
+}
+function doLogin(){
+  const u = document.getElementById("lu").value.trim(), p = document.getElementById("lp").value;
+  if (!u || !p) return fail(t("nameReq"));
+  S.user = { name:u, role: u==="rahim" ? "sub" : "super" };
+  S.pub=false; S.view="summary"; S.err=""; S.msg=""; render();
+}
+function logout(){ S.user=null; S.pub=false; S.err=""; S.msg=""; render(); }
+function openStore(){ S.pub=true; S.err=""; S.msg=""; render(); }
+function backToLogin(){ S.pub=false; render(); }
+
+/* ---------- SUMMARY ---------- */
+function summaryView(){
+  const mk = monthKey();
+  const mDays = Object.values(days).filter(d=>d.date.startsWith(mk));
+  let sales=0, cost=0;
+  mDays.forEach(d=>{ const x=dayTotals(d); sales+=x.sell; cost+=x.cost; });
+  const gross = sales-cost;
+  const mExp = expenses.filter(e=>e.date.startsWith(mk));
+  const expTot = mExp.reduce((a,e)=>a+e.amount,0);
+  const net = gross-expTot;
+  const owed = payables.reduce((a,p)=>a+payOwed(p),0);
+  const out = loans.reduce((a,l)=>a+loanBal(l),0);
+  const ledger = Object.values(days).sort((a,b)=>b.date.localeCompare(a.date)).map(d=>{
+    const x=dayTotals(d);
+    return `<tr class="dayrow ${d.closed?"closed":""}" onclick="openDay('${d.date}')"><td>${fmtDate(d.date)}</td><td>${num(d.lines.length)}</td><td>${money(x.sell)}</td><td>${money(x.cost)}</td><td class="${x.sell-x.cost<0?"neg":"pos"}">${money(x.sell-x.cost)}</td><td>${d.closed?t("closedNote").split(".")[0]:"—"}</td></tr>`;
+  }).join("");
+  return `
+  <h1>${t("summary")} · ${t("monthSummary")}</h1>
+  <div class="stats">
+    <div class="card stat"><span>${t("salesTotal")}</span><strong>${money(sales)}</strong></div>
+    <div class="card stat"><span>${t("costTotal")}</span><strong>${money(cost)}</strong></div>
+    <div class="card stat"><span>${t("grossProfit")}</span><strong class="${gross<0?"neg":"pos"}">${money(gross)}</strong></div>
+    <div class="card stat"><span>${t("expTotal")}</span><strong>${money(expTot)}</strong></div>
+    <div class="card stat"><span>${t("netProfit")}</span><strong class="${net<0?"neg":"pos"}">${money(net)}</strong></div>
+    <div class="card stat"><span>${t("owedShops")}</span><strong>${money(owed)}</strong></div>
+    <div class="card stat"><span>${t("loansOut")}</span><strong>${money(out)}</strong></div>
+  </div>
+  <p class="muted">${t("sheetsCount")}: ${num(mDays.length)} · ${t("netProfit")} = ${t("grossProfit")} − ${t("expTotal")}</p>
+  <h2>${t("ledger")}</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>${t("date")}</th><th>${t("entries")}</th><th>${t("salesTotal")}</th><th>${t("costTotal")}</th><th>${t("grossProfit")}</th><th>${t("status")}</th></tr></thead>
+    <tbody>${ledger || `<tr><td colspan="6" class="muted">${t("noEntries")}</td></tr>`}</tbody>
+  </table></div>`;
+}
+
+/* ---------- STOCK ---------- */
+function stockView(){
+  const low = parts.filter(p=>p.qty<=p.low);
+  const chips = [["all",t("all"),parts.length], ...Object.keys(CATS).map(k=>[k,catName(k),parts.filter(p=>p.cat===k).length])]
+    .map(([k,l,n])=>`<button class="chip ${S.cat===k?"on":""}" onclick="S.cat='${k}';render()">${esc(l)} <small>${num(n)}</small></button>`).join("");
+  return `
+  <h1>${t("stock")}</h1>
+  <div class="stats">
+    <div class="card stat"><span>${t("items")}</span><strong>${num(parts.length)}</strong></div>
+    <div class="card stat"><span>${t("stockValue")}</span><strong>${money(stockValue())}</strong></div>
+    <div class="card stat"><span>${t("needRestock")}</span><strong>${num(low.length)}</strong></div>
+  </div>
+  ${low.length?`<div class="warn">${t("lowBanner")} ${low.map(p=>esc(p.name)+" ("+num(p.qty)+")").join(", ")}</div>`:""}
+  <div class="chips">${chips}</div>
+  <input placeholder="${t("search")}" value="${esc(S.q)}" oninput="S.q=this.value;updateStockList()" style="margin-bottom:.8rem">
+  ${S.editId?editCard():""}
+  <div id="stockList">${stockList()}</div>
+  <h2>${t("addItem")}</h2>
+  ${addPartCard()}`;
+}
+function stockList(){
+  const list = parts.filter(p=>(S.cat==="all"||p.cat===S.cat) && (p.name+" "+p.brand+" "+p.models).toLowerCase().includes(S.q.toLowerCase()));
+  return `<div class="table-wrap"><table>
+    <thead><tr><th>${t("cat")}</th><th>${t("name")}</th><th>${t("brand")}</th><th>${t("origin")}</th><th>${t("models")}</th><th>${t("cost")}</th><th>${t("sell")}</th><th>${t("qty")}</th><th></th></tr></thead>
+    <tbody>${list.map(p=>{const [c,k]=stat(p);return `<tr>
+      <td>${catName(p.cat)}</td><td>${esc(p.name)}</td><td>${esc(p.brand)}</td><td>${p.origin==="china"?t("china"):t("india")}</td><td>${esc(p.models)}</td>
+      <td>${money(p.cost)}</td><td>${money(p.sell)}</td>
+      <td><strong>${num(p.qty)}</strong> <span class="badge ${c}">${t(k)}</span></td>
+      <td class="actions"><button class="ghost sm" onclick="restock(${p.id})">${t("restock")}</button><button class="ghost sm" onclick="openEdit(${p.id})">${t("edit")}</button></td></tr>`}).join("")
+      || `<tr><td colspan="9" class="muted">${t("noItems")}</td></tr>`}</tbody></table></div>`;
+}
+function updateStockList(){ const el=document.getElementById("stockList"); if(el) el.innerHTML=stockList(); }
+function addPartCard(){
+  const d = S.draft;
+  const sugg = (CATS[d.cat]?.sug||[]).map(s=>`<option value="${esc(s)}">`).join("");
+  return `<div class="card"><div class="form">
+    <label>${t("cat")}<select onchange="S.draft.cat=this.value;render()">${Object.keys(CATS).map(k=>`<option value="${k}" ${d.cat===k?"selected":""}>${catName(k)}</option>`).join("")}</select></label>
+    <label>${t("name")}<input list="sugg" value="${esc(d.name)}" oninput="S.draft.name=this.value"><datalist id="sugg">${sugg}</datalist></label>
+    <label>${t("brand")}<input list="brands" value="${esc(d.brand)}" oninput="S.draft.brand=this.value"><datalist id="brands">${BRANDS.map(b=>`<option value="${b}">`).join("")}</datalist></label>
+    <label>${t("origin")}<select onchange="S.draft.origin=this.value"><option value="india" ${d.origin==="india"?"selected":""}>${t("india")}</option><option value="china" ${d.origin==="china"?"selected":""}>${t("china")}</option></select></label>
+    <label>${t("models")}<input value="${esc(d.models)}" oninput="S.draft.models=this.value" placeholder="Gixxer, Splendor"></label>
+    <label>${t("cost")}<input type="number" min="0" value="${esc(d.cost)}" oninput="S.draft.cost=this.value"></label>
+    <label>${t("sell")}<input type="number" min="0" value="${esc(d.sell)}" oninput="S.draft.sell=this.value"></label>
+    <label>${t("qty")}<input type="number" min="0" value="${esc(d.qty)}" oninput="S.draft.qty=this.value"></label>
+    <label>${t("lowAt")}<input type="number" min="0" value="${esc(d.low)}" oninput="S.draft.low=this.value"></label>
+    <div class="full actions"><button onclick="addPart(false)">${t("save")}</button><button class="ghost" onclick="addPart(true)">${t("saveNext")}</button></div>
+  </div></div>`;
+}
+function addPart(next){
+  const d=S.draft, cost=+d.cost, sell=+d.sell, qty=+d.qty, low=+d.low;
+  if (!d.name.trim()||!d.brand.trim()) return fail(t("partReq"));
+  if (!(cost>=0)||!(sell>=0)||!(qty>=0)||!(low>=0)||d.cost===""||d.sell==="") return fail(t("valid"));
+  parts.push({id:++seq, cat:d.cat, name:d.name.trim(), brand:d.brand.trim(), origin:d.origin, models:d.models.trim()||"—", cost, sell, qty, low});
+  say(`${t("added")}: ${d.name.trim()}`);
+  S.draft = next ? {...d,name:"",models:"",cost:"",sell:"",qty:"0"} : {...d,name:"",brand:"",models:"",cost:"",sell:"",qty:"0"};
+  S.err=""; render();
+}
+function restock(id){
+  const n = +prompt(t("howMany")); if (!(n>0)) return;
+  const p = parts.find(x=>x.id===id); p.qty+=n; say(`${t("restocked")}: ${p.name} (+${num(n)})`); render();
+}
+function openEdit(id){ S.editId=id; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function editCard(){
+  const p = parts.find(x=>x.id===S.editId); if(!p) return "";
+  return `<div class="card" style="margin-bottom:1rem"><h2 style="margin-top:0">${t("editItem")}: ${esc(p.name)} <span class="muted">(${esc(p.brand)})</span></h2>
+    <div class="form">
+      <label>${t("cost")}<input id="e_cost" type="number" min="0" value="${p.cost}"></label>
+      <label>${t("sell")}<input id="e_sell" type="number" min="0" value="${p.sell}"></label>
+      <label>${t("qty")}<input id="e_qty" type="number" min="0" value="${p.qty}"></label>
+      <label>${t("lowAt")}<input id="e_low" type="number" min="0" value="${p.low}"></label>
+      <div class="full actions"><button onclick="saveEdit()">${t("saveChanges")}</button><button class="ghost" onclick="S.editId=null;render()">${t("close")}</button></div>
+    </div></div>`;
+}
+function saveEdit(){
+  const p = parts.find(x=>x.id===S.editId);
+  const cost=+document.getElementById("e_cost").value, sell=+document.getElementById("e_sell").value,
+        qty=+document.getElementById("e_qty").value, low=+document.getElementById("e_low").value;
+  if (!(cost>=0)||!(sell>=0)||!(qty>=0)||!(low>=0)) return fail(t("valid"));
+  Object.assign(p,{cost,sell,qty,low}); S.editId=null; say(`${p.name} ✓`); render();
+}
+
+/* ---------- DAY SHEETS ---------- */
+function getDay(date){ if(!days[date]) days[date]={date, closed:false, lines:[]}; return days[date]; }
+function openDay(date){ S.day=date; S.view="sales"; S.err=""; S.msg=""; render(); window.scrollTo({top:0}); }
+function salesView(){
+  const day = getDay(S.day);
+  const x = dayTotals(day);
+  const recent = Object.values(days).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  const srcBtns = [["stock",t("fromStock")],["manual",t("manualEntry")],["market",t("marketEntry")]]
+    .map(([k,l])=>`<button class="${S.src===k?"on":""}" onclick="S.src='${k}';render()">${l}</button>`).join("");
+  const lines = day.lines.map(l=>{
+    const tag = l.src==="stock"?t("fromStock"):l.src==="manual"?t("manualEntry"):t("marketEntry")+" · "+esc(l.shop);
+    const profit = (l.sell-l.cost)*l.qty;
+    return `<tr><td>${esc(l.name)}${l.brand?` <span class="tag">${esc(l.brand)}</span>`:""}</td><td class="muted">${tag}</td>
+      <td>${num(l.qty)}</td><td>${money(l.sell)}</td><td>${money(l.cost)}</td><td class="${profit<0?"neg":"pos"}">${money(profit)}</td>
+      <td>${day.closed?"":`<button class="gray sm" onclick="delLine(${l.id})">${t("delEntry")}</button>`}</td></tr>`;
+  }).join("");
+  const sel = S.lf.partId ? parts.find(p=>p.id===S.lf.partId) : null;
+  const lf = S.lf;
+  const pickHtml = parts.filter(p=>p.qty>0 && (p.name+" "+p.brand+" "+p.models).toLowerCase().includes(S.saleQ.toLowerCase()))
+    .map(p=>`<button class="${lf.partId===p.id?"on":""}" onclick="pickPart(${p.id})"><span>${esc(p.brand)} · ${esc(p.name)}</span><span>${num(p.qty)} ${t("left")} · ${money(p.sell)}</span></button>`).join("");
+  const shopOpts = [...new Set(Object.values(days).flatMap(d=>d.lines.filter(l=>l.src==="market").map(l=>l.shop)))].map(s=>`<option value="${esc(s)}">`).join("");
+  const entryForm = day.closed ? `<div class="warn">${t("closedNote")}</div>` : `
+    <div class="seg" style="margin-bottom:.8rem">${srcBtns}</div>
+    ${S.src==="stock" ? `
+      <input placeholder="${t("searchItem")}" value="${esc(S.saleQ)}" oninput="S.saleQ=this.value;updatePick()" style="margin-bottom:.5rem">
+      <div id="pick" class="pick">${pickHtml}</div>` : ""}
+    <div class="form" style="margin-top:.8rem">
+      ${S.src!=="stock" ? `<label>${t("itemName")}<input value="${esc(lf.name)}" oninput="S.lf.name=this.value"></label>` : ""}
+      ${S.src==="market" ? `<label>${t("shop")}<input list="shops" value="${esc(lf.shop)}" oninput="S.lf.shop=this.value"><datalist id="shops">${shopOpts}</datalist></label>` : ""}
+      <label>${t("qtyShort")}<input type="number" min="1" value="${esc(lf.qty)}" oninput="S.lf.qty=this.value"></label>
+      <label>${t("sellPrice")}<input type="number" min="0" value="${esc(lf.sell)}" oninput="S.lf.sell=this.value"></label>
+      ${S.src==="stock" ? "" : `<label>${S.src==="market"?t("shopCost"):t("ourCost")}<input type="number" min="0" value="${esc(lf.cost)}" oninput="S.lf.cost=this.value"></label>`}
+      <label>${t("customer")}<input value="${esc(lf.cust)}" oninput="S.lf.cust=this.value" placeholder="${t("walkin")}"></label>
+      <div class="full actions"><button onclick="addLine()">${t("addEntry")}</button>
+        ${sel?`<span class="muted">${t("left")}: ${num(sel.qty)} · ${t("ourCost")}: ${money(sel.cost)}</span>`:""}</div>
+    </div>`;
+  return `
+  <h1>${t("daySheets")}</h1>
+  <div class="actions" style="margin-bottom:1rem">
+    <label style="flex-direction:row;align-items:center;gap:.5rem">${t("pickDay")}
+      <input type="date" value="${S.day}" onchange="S.day=this.value;S.err='';S.msg='';render()" style="width:auto"></label>
+    <button class="ghost sm" onclick="openDay(todayStr())">${t("today")}</button>
+    <span class="muted">${fmtDate(S.day)}${day.closed?" · 🔒 "+t("closedNote").split(".")[0]:""}</span>
+  </div>
+  <div class="stats">
+    <div class="card stat"><span>${t("dayTotal")}</span><strong>${money(x.sell)}</strong></div>
+    <div class="card stat"><span>${t("dayCost")}</span><strong>${money(x.cost)}</strong></div>
+    <div class="card stat"><span>${t("dayProfit")}</span><strong class="${x.sell-x.cost<0?"neg":"pos"}">${money(x.sell-x.cost)}</strong></div>
+    <div class="card stat"><span>${t("entries")}</span><strong>${num(day.lines.length)}</strong></div>
+  </div>
+  <div class="two">
+    <div>
+      <h2>${t("entries")}</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>${t("itemName")}</th><th>${t("src")}</th><th>${t("qtyShort")}</th><th>${t("sellPrice")}</th><th>${t("ourCost")}</th><th>${t("dayProfit")}</th><th></th></tr></thead>
+        <tbody>${lines || `<tr><td colspan="7" class="muted">${t("noEntries")}</td></tr>`}</tbody>
+        ${day.lines.length?`<tfoot><tr><td colspan="3">${t("dayTotal")}</td><td>${money(x.sell)}</td><td>${money(x.cost)}</td><td>${money(x.sell-x.cost)}</td><td></td></tr></tfoot>`:""}
+      </table></div>
+      <div class="actions">${day.closed
+        ? `<button class="ghost" onclick="toggleClose()">${t("reopenDay")}</button>`
+        : `<button class="gray" onclick="toggleClose()">${t("closeDay")}</button>`}</div>
+      <h2>${t("addEntry")}</h2>
+      <div class="card">${entryForm}</div>
+    </div>
+    <div>
+      <h2>${t("recentDays")}</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>${t("date")}</th><th>${t("entries")}</th><th>${t("dayTotal")}</th><th>${t("dayProfit")}</th></tr></thead>
+        <tbody>${recent.map(d=>{const y=dayTotals(d);return `<tr class="dayrow" onclick="openDay('${d.date}')"><td>${fmtDate(d.date)}${d.closed?" 🔒":""}</td><td>${num(d.lines.length)}</td><td>${money(y.sell)}</td><td>${money(y.sell-y.cost)}</td></tr>`}).join("")}</tbody>
+      </table></div>
+    </div>
+  </div>`;
+}
+function updatePick(){ const el=document.getElementById("pick"); if(el) el.innerHTML = parts.filter(p=>p.qty>0 && (p.name+" "+p.brand+" "+p.models).toLowerCase().includes(S.saleQ.toLowerCase())).map(p=>`<button class="${S.lf.partId===p.id?"on":""}" onclick="pickPart(${p.id})"><span>${esc(p.brand)} · ${esc(p.name)}</span><span>${num(p.qty)} ${t("left")} · ${money(p.sell)}</span></button>`).join(""); }
+function pickPart(id){ const p=parts.find(x=>x.id===id); S.lf.partId=id; S.lf.sell=String(p.sell); S.lf.qty="1"; render(); }
+function toggleClose(){ const d=getDay(S.day); d.closed=!d.closed; say(d.closed?t("closeDay")+" ✓":t("reopenDay")+" ✓"); render(); }
+function addLine(){
+  const day = getDay(S.day), lf = S.lf;
+  if (day.closed) return fail(t("closedErr"));
+  const qty = Math.trunc(+lf.qty), sell = +lf.sell;
+  if (!(qty>0)) return fail(t("qtyReq"));
+  if (!(sell>=0) || lf.sell==="") return fail(t("valid"));
+  if (S.src==="stock") {
+    const p = parts.find(x=>x.id===lf.partId); if (!p) return fail(t("chooseItem"));
+    if (qty>p.qty) return fail(t("onlyLeft").replace("{n}", num(p.qty)));
+    p.qty -= qty;
+    addLineRaw(S.day, {src:"stock", partId:p.id, name:p.name, brand:p.brand, qty, sell, cost:p.cost, cust:lf.cust||""});
+    say(`${t("saved")}: ${p.name} × ${num(qty)} · ${t("stockNow")} ${num(p.qty)}`);
+  } else if (S.src==="manual") {
+    if (!lf.name.trim()) return fail(t("nameShopReq"));
+    const cost = +lf.cost||0;
+    addLineRaw(S.day, {src:"manual", name:lf.name.trim(), qty, sell, cost, cust:lf.cust||""});
+    say(`${t("saved")}: ${lf.name.trim()}`);
+  } else {
+    const cost = +lf.cost;
+    if (!lf.name.trim() || !lf.shop.trim()) return fail(t("nameShopReq"));
+    if (!(cost>=0) || lf.cost==="") return fail(t("valid"));
+    addLineRaw(S.day, {src:"market", shop:lf.shop.trim(), name:lf.name.trim(), qty, sell, cost, cust:lf.cust||""});
+    say(`${t("saved")}: ${lf.name.trim()} (${lf.shop.trim()})`);
+  }
+  S.lf = {partId:null,name:"",qty:"1",sell:"",cost:"",shop:S.src==="market"?S.lf.shop:"",cust:""};
+  S.saleQ=""; S.err=""; render();
+}
+function delLine(id){
+  const day = getDay(S.day); const l = day.lines.find(x=>x.id===id); if(!l) return;
+  if (!confirm(t("delAsk"))) return;
+  if (l.src==="stock") { const p=parts.find(x=>x.id===l.partId); if(p) p.qty+=l.qty; }
+  if (l.src==="market") payables = payables.filter(p=>p.lineId!==id);
+  day.lines = day.lines.filter(x=>x.id!==id);
+  say(t("delEntry")+" ✓"); render();
+}
+
+/* ---------- EXPENSES & PAYABLES ---------- */
+function expensesView(){
+  const owed = payables.filter(p=>payOwed(p)>0);
+  const owedRows = owed.map(p=>`<tr>
+      <td>${esc(p.shop)}</td><td>${esc(p.item)}</td><td>${fmtDate(p.date)}</td><td>${money(p.amount)}</td><td>${money(p.paid)}</td>
+      <td class="actions"><input id="pay_${p.id}" type="number" min="1" placeholder="${t("payAmt")}" style="width:120px"><button class="sm" onclick="payShop(${p.id})">${t("pay")}</button></td></tr>`).join("");
+  const kinds = ["rent","wages","misc"];
+  const kindLabel = k => ({rent:t("rent"),wages:t("wages"),misc:t("misc")})[k];
+  const sections = kinds.map(k=>{
+    const rows = expenses.filter(e=>e.kind===k);
+    const tot = rows.reduce((a,e)=>a+e.amount,0);
+    return `<h2>${kindLabel(k)} <span class="muted">${t("totalExp")}: ${money(tot)}</span></h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>${t("dateLbl")}</th><th>${t("details")}</th><th>${t("amount")}</th><th></th></tr></thead>
+      <tbody>${rows.map(e=>`<tr><td>${fmtDate(e.date)}</td><td>${esc(e.label)}</td><td>${money(e.amount)}</td><td><button class="gray sm" onclick="delExp(${e.id})">${t("delete")}</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">${t("noExp")}</td></tr>`}</tbody>
+    </table></div>`;
+  }).join("");
+  const ed = S.expDraft;
+  const labelHint = S.expKind==="rent" ? "Shop / Godown 1 / Godown 2" : S.expKind==="wages" ? "Staff 1 / Staff 2" : "";
+  return `
+  <h1>${t("expenses")}</h1>
+  <h2>${t("owedTitle")} <span class="muted">${money(owed.reduce((a,p)=>a+payOwed(p),0))}</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>${t("shopCol")}</th><th>${t("itemCol")}</th><th>${t("date")}</th><th>${t("owedCol")}</th><th>${t("paidCol")}</th><th></th></tr></thead>
+    <tbody>${owedRows || `<tr><td colspan="6" class="muted">${t("noOwed")}</td></tr>`}</tbody>
+  </table></div>
+  ${sections}
+  <h2>${t("addExp")}</h2>
+  <div class="card"><div class="form">
+    <label>${t("kind")}<select onchange="S.expKind=this.value;render()">${kinds.map(k=>`<option value="${k}" ${S.expKind===k?"selected":""}>${kindLabel(k)}</option>`).join("")}</select></label>
+    <label>${t("details")}<input value="${esc(ed.label)}" oninput="S.expDraft.label=this.value" placeholder="${esc(labelHint)}"></label>
+    <label>${t("amount")}<input type="number" min="0" value="${esc(ed.amount)}" oninput="S.expDraft.amount=this.value"></label>
+    <label>${t("dateLbl")}<input type="date" value="${ed.date}" oninput="S.expDraft.date=this.value"></label>
+    <div class="full actions"><button onclick="addExp()">${t("addExp")}</button></div>
+  </div></div>`;
+}
+function payShop(id){
+  const p = payables.find(x=>x.id===id); const amt = +document.getElementById("pay_"+id).value;
+  if (!(amt>0)) return fail(t("valid"));
+  p.paid = Math.min(p.amount, p.paid+amt); say(`${t("saved")}: ${p.shop} ${money(amt)}`); render();
+}
+function addExp(){
+  const d=S.expDraft, amt=+d.amount;
+  if (!d.label.trim()) return fail(t("nameShopReq"));
+  if (!(amt>0)) return fail(t("valid"));
+  expenses.push({id:++seq, date:d.date||todayStr(), kind:S.expKind, label:d.label.trim(), amount:amt});
+  S.expDraft={label:"",amount:"",date:todayStr()}; say(`${t("saved")}: ${d.label.trim()}`); render();
+}
+function delExp(id){ if(!confirm(t("expAsk"))) return; expenses=expenses.filter(e=>e.id!==id); render(); }
+
+/* ---------- LOANS ---------- */
+function loansView(){
+  const rows = loans.map(l=>`<tr>
+    <td>${esc(l.person)}</td><td>${fmtDate(l.date)}</td><td>${money(l.amount)}</td><td>${money(l.amount-loanBal(l))}</td>
+    <td><strong class="${loanBal(l)>0?"neg":"pos"}">${money(loanBal(l))}</strong></td>
+    <td class="actions"><input id="rep_${l.id}" type="number" min="1" placeholder="${t("amount")}" style="width:120px"><button class="sm" onclick="repay(${l.id})">${t("repay")}</button></td></tr>`).join("");
+  return `
+  <h1>${t("loans")}</h1>
+  <div class="table-wrap"><table>
+    <thead><tr><th>${t("person")}</th><th>${t("dateLbl")}</th><th>${t("given")}</th><th>${t("repaid")}</th><th>${t("balance")}</th><th></th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="6" class="muted">${t("noLoans")}</td></tr>`}</tbody>
+  </table></div>
+  <h2>${t("giveLoan")}</h2>
+  <div class="card"><div class="form">
+    <label>${t("person")}<input value="${esc(S.loanDraft.person)}" oninput="S.loanDraft.person=this.value"></label>
+    <label>${t("amount")}<input type="number" min="0" value="${esc(S.loanDraft.amount)}" oninput="S.loanDraft.amount=this.value"></label>
+    <div class="full actions"><button onclick="addLoan()">${t("giveLoan")}</button></div>
+  </div></div>`;
+}
+function addLoan(){
+  const d=S.loanDraft, amt=+d.amount;
+  if (!d.person.trim()) return fail(t("nameReq"));
+  if (!(amt>0)) return fail(t("valid"));
+  loans.push({id:++seq, date:todayStr(), person:d.person.trim(), amount:amt, repays:[]});
+  S.loanDraft={person:"",amount:""}; say(`${t("saved")}: ${d.person.trim()}`); render();
+}
+function repay(id){
+  const l = loans.find(x=>x.id===id); const amt=+document.getElementById("rep_"+id).value;
+  if (!(amt>0)) return fail(t("valid"));
+  l.repays.push({date:todayStr(), amount:Math.min(amt, loanBal(l))}); say(t("repayAsk")); render();
+}
+
+/* ---------- ORDERS ---------- */
+function ordersView(){
+  return `<h1>${t("orders")}</h1>
+  <p class="muted">${t("ordersNote")}</p>
+  <div class="grid-products" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${orders.map(o=>`
+    <div class="card">
+      <div class="row"><strong>${esc(o.id)} · ${esc(o.name)}</strong><span class="badge ${o.status==="pending"?"low":"ok"}">${t(o.status)}</span></div>
+      <p class="muted" style="margin:.3rem 0">${esc(o.phone)} · ${esc(o.address)}<br>${esc(o.pay==="cod"?t("cod"):o.pay)}${o.trx?` · ${t("trx")}: ${esc(o.trx)}`:""}</p>
+      <p style="margin:.3rem 0">${o.items.map(i=>esc(i[0])+" × "+i[1]).join(", ")} — <strong>${money(o.total)}</strong></p>
+      ${o.status==="pending"?`<div class="actions"><button class="sm" onclick="confirmOrder('${o.id}')">${t("confirm")}</button><button class="ghost sm" onclick="cancelOrder('${o.id}')">${t("cancel")}</button></div>`:""}
+    </div>`).join("") || `<div class="card muted">${t("noOrders")}</div>`}</div>`;
+}
+function confirmOrder(id){
+  const o = orders.find(x=>x.id===id);
+  for (const [n,q] of o.items){ const p=parts.find(x=>x.name===n); if(!p||p.qty<q) return fail(`${t("notEnough")} ${n}`); }
+  const day = getDay(todayStr());
+  for (const [n,q] of o.items){ const p=parts.find(x=>x.name===n); p.qty-=q; addLineRaw(todayStr(), {src:"stock", partId:p.id, name:p.name, brand:p.brand, qty:q, sell:p.sell, cost:p.cost, cust:o.name}); }
+  o.status="confirmed"; say(`${o.id} ✓`); S.day=todayStr(); render();
+}
+function cancelOrder(id){ orders.find(x=>x.id===id).status="cancelled"; render(); }
+
+/* ---------- STOREFRONT ---------- */
+function storeView(){
+  const avail = parts.filter(p=>p.qty>0 && (S.scat==="all"||p.cat===S.scat));
+  const chips = [["all",t("all")],...Object.keys(CATS).map(k=>[k,catName(k)])]
+    .map(([k,l])=>`<button class="chip ${S.scat===k?"on":""}" onclick="S.scat='${k}';render()">${esc(l)}</button>`).join("");
+  const entries = Object.entries(S.cart).filter(([,q])=>q>0);
+  const cartRows = entries.map(([id,q])=>{ const p=parts.find(x=>x.id==id);
+    return `<div class="row"><span>${esc(p.name)}</span><span class="actions"><button class="step sm" onclick="adjust(${id},-1)">−</button><strong>${num(q)}</strong><button class="step sm" onclick="adjust(${id},1)">+</button></span><span>${money(p.sell*q)}</span></div>`; });
+  const total = entries.reduce((a,[id,q])=>a+parts.find(p=>p.id==id).sell*q,0);
+  const count = entries.reduce((a,[,q])=>a+q,0);
+  const co = S.co;
+  return `
+  <h1>${t("shopTitle")}</h1>
+  <p class="muted">${t("shopInfo")}</p>
+  <div class="store">
+    <div>
+      <div class="chips">${chips}</div>
+      <div class="grid-products">${avail.map(p=>`
+        <div class="card prod">
+          <span class="tag">${esc(p.brand)}</span><span class="tag">${p.origin==="china"?t("china"):t("india")}</span>
+          <h3>${esc(p.name)}</h3><div class="muted">${esc(p.models)}</div>
+          <div class="row"><strong>${money(p.sell)}</strong><button class="sm" onclick="adjust(${p.id},1)">+ ${t("add")}</button></div>
+        </div>`).join("") || `<p class="muted">${t("noItems")}</p>`}</div>
+    </div>
+    <div class="card cart">
+      <h2 style="margin-top:0">${t("cart")} (${num(count)})</h2>
+      ${cartRows.length? cartRows.join("")+`<div class="row"><strong>${t("total")}</strong><strong>${money(total)}</strong></div>` : `<p class="muted">${t("empty")}</p>`}
+      ${cartRows.length? `<h2>${t("details")}</h2>
+      <div class="form" style="grid-template-columns:1fr">
+        <label>${t("fullName")}<input value="${esc(co.name)}" oninput="S.co.name=this.value"></label>
+        <label>${t("phone")}<input value="${esc(co.phone)}" oninput="S.co.phone=this.value" placeholder="01XXX-XXXXXX"></label>
+        <label>${t("address")}<input value="${esc(co.addr)}" oninput="S.co.addr=this.value"></label>
+        <label>${t("payment")}<select onchange="S.co.pay=this.value;render()">
+          <option value="cod" ${co.pay==="cod"?"selected":""}>${t("cod")}</option>
+          <option value="bKash" ${co.pay==="bKash"?"selected":""}>bKash</option>
+          <option value="Nagad" ${co.pay==="Nagad"?"selected":""}>Nagad</option></select></label>
+        ${co.pay!=="cod"?`<div class="muted">${t("sendTo")}: <strong>01XXX-XXXXXX</strong></div>
+          <label>${t("trx")}<input value="${esc(co.trx)}" oninput="S.co.trx=this.value"></label>`:""}
+        <button onclick="placeOrder()">${t("placeOrder")}</button>
+      </div>` : ""}
+    </div>
+  </div>`;
+}
+function adjust(id, d){
+  const p = parts.find(x=>x.id===id);
+  const next = Math.max(0, (S.cart[id]||0)+d);
+  if (next > p.qty) return fail(t("onlyLeft").replace("{n}", num(p.qty)));
+  S.cart[id]=next; S.err=""; S.msg=""; render();
+}
+function placeOrder(){
+  const c=S.co;
+  if (!c.name.trim()||!c.phone.trim()||!c.addr.trim()) return fail(t("reqFields"));
+  if (c.pay!=="cod" && !c.trx.trim()) return fail(t("trxReq"));
+  const entries = Object.entries(S.cart).filter(([,q])=>q>0);
+  const items = entries.map(([id,q])=>[parts.find(p=>p.id==id).name,q]);
+  const total = entries.reduce((a,[id,q])=>a+parts.find(p=>p.id==id).sell*q,0);
+  const n = 1001 + orders.length;
+  orders.push({id:"ORD-"+n, name:c.name.trim(), phone:c.phone.trim(), address:c.addr.trim(), pay:c.pay, trx:c.trx.trim(), items, total, status:"pending"});
+  S.cart={}; S.co={name:"",phone:"",addr:"",pay:"cod",trx:""};
+  S.msg = `${t("thanks")}! ${t("orderNo")}: ORD-${n}. ${t("orderRecv")}`; S.err=""; render();
+}
+
+/* ---------- USERS ---------- */
+function usersView(){
+  return `<h1>${t("users")}</h1>
+  <p class="muted">${t("usersNote")}</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>${t("name")}</th><th>${t("user")}</th><th>${t("role")}</th><th>Status</th><th></th></tr></thead>
+    <tbody>${users.map((u,i)=>`<tr><td>${esc(u.name)}</td><td>${esc(u.username)}</td>
+      <td>${u.role==="super"?t("superAdmin"):t("subAdmin")}</td><td>${u.active?t("activeS"):t("deactS")}</td>
+      <td class="actions">${u.role==="super"?"":`<button class="ghost sm" onclick="toggleUser(${i})">${u.active?t("deact"):t("act")}</button><button class="gray sm" onclick="removeUser(${i})">${t("remove")}</button>`}</td></tr>`).join("")}</tbody>
+  </table></div>
+  <h2>${t("addSub")}</h2>
+  <div class="card"><div class="form">
+    <label>${t("name")}<input id="u_name"></label>
+    <label>${t("user")}<input id="u_user"></label>
+    <label>${t("tempPass")}<input id="u_pass" type="password"></label>
+    <div class="actions"><button onclick="addUser()">${t("create")}</button></div>
+  </div></div>`;
+}
+function addUser(){
+  const n=document.getElementById("u_name").value.trim(), u=document.getElementById("u_user").value.trim().toLowerCase(), p=document.getElementById("u_pass").value;
+  if (!n||!u) return fail(t("nameReq"));
+  if (p.length<8) return fail(t("passShort"));
+  if (users.some(x=>x.username===u)) return fail(t("taken"));
+  users.push({name:n, username:u, role:"sub", active:true}); say(`${t("createdSub")} ${n}`); S.err=""; render();
+}
+function toggleUser(i){ users[i].active=!users[i].active; render(); }
+function removeUser(i){ if (confirm(t("removeAsk"))) { users.splice(i,1); render(); } }
+
+render();
+</script>
+</body>
+</html>
